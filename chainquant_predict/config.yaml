@@ -1,0 +1,36 @@
+# ChainQuant Predictability Model — configuration (no hard-coded constants).
+
+# Start narrow: liquid, Binance-listed assets you can get clean history for.
+assets:
+  - BTCUSDT
+  - ETHUSDT
+  - SOLUSDT
+
+# Horizons the spec asks for, but 5m/15m are DISABLED until L2 order-book data
+# exists — sub-hour net-of-cost edge can't be modeled on free data without it.
+horizons:
+  enabled:  ["4h", "24h", "7d"]
+  disabled: ["5m", "15m", "1h"]   # gated on paid microstructure data
+
+# Round-trip cost assumption (fraction). Tune per venue; the backtester also runs
+# 1.5x / 2x / stress multiples.
+costs:
+  round_trip: 0.002        # 20 bps
+  safety_margin: 0.0005    # 5 bps required above cost for a barrier to count
+
+# Triple-barrier labeling
+labeling:
+  k_vol: 1.5               # barrier width in volatility units
+  vol_window: 24
+
+# Leakage-safe walk-forward
+validation:
+  n_splits: 8
+  embargo_bars: 24
+
+data_quality:
+  max_age_s: 120
+  disagreement_tol: 0.01
+
+model:
+  version: "baseline-hgb-v0"
